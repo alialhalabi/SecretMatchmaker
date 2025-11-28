@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secret Matchmaker • Holographic Terminal</title>
+
+  <style>
+    /* ============================================================
+       FONTS - FUTURISTIC
+    ============================================================ */
+    @import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Share+Tech+Mono&family=Audiowide&display=swap');
+
+    /* ============================================================
+       VARIABLES - HOLOGRAPHIC THEME
+    ============================================================ */
+    :root {
+      --bg-void: #0a0014;
+      --bg-deep: #140025;
+      --bg-glass: rgba(30, 10, 60, 0.4);
+
+      --neon-cyan: #00ffff;
+      --neon-magenta: #ff00ff;
+      --neon-purple: #a855f7;
+      --neon-lime: #ccff00;
+      --neon-pink: #ff007f;
+
+      --text-primary: #e0f0ff;
+      --text-secondary: #a8c5e8;
+      --text-muted: #6a7b95;
+
+      --border-holo: rgba(0, 255, 255, 0.3);
+      --glow-cyan: 0 0 20px rgba(0, 255, 255, 0.5);
+      --glow-magenta: 0 0 20px rgba(255, 0, 255, 0.5);
+
+      --font-display: 'Audiowide', cursive;
+      --font-body: 'Exo 2', sans-serif;
+      --font-mono: 'Share Tech Mono', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: radial-gradient(ellipse at top, var(--bg-deep) 0%, var(--bg-void) 100%);
+      color: var(--text-primary);
+      position: relative;
+      min-height: 100vh;
+    }
+
+    /* ============================================================
+       ANIMATED HEXAGON BACKGROUND
+    ============================================================ */
+    .hexagon-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.08;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 50px, var(--neon-cyan) 51px, transparent 52px),
+        repeating-linear-gradient(60deg, transparent, transparent 50px, var(--neon-magenta) 51px, transparent 52px),
+        repeating-linear-gradient(120deg, transparent, transparent 50px, var(--neon-purple) 51px, transparent 52px);
+      animation: hex-drift 40s linear infinite;
+    }
+
+    @keyframes hex-drift {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(100px, 100px) rotate(360deg); }
+    }
+
+    /* Holographic orbs */
+    .holo-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      z-index: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .orb-1 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, var(--neon-cyan), transparent);
+      top: -200px;
+      right: -200px;
+      opacity: 0.15;
+      animation: orb-float-1 25s ease-in-out infinite;
+    }
+
+    .orb-2 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, var(--neon-magenta), transparent);
+      bottom: -150px;
+      left: -150px;
+      opacity: 0.12;
+      animation: orb-float-2 30s ease-in-out infinite reverse;
+    }
+
+    .orb-3 {
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, var(--neon-purple), transparent);
+      top: 50%;
+      left: 50%;
+      opacity: 0.1;
+      animation: orb-float-3 35s ease-in-out infinite;
+    }
+
+    @keyframes orb-float-1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(80px, 60px) scale(1.2); }
+    }
+
+    @keyframes orb-float-2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-60px, -80px) scale(1.1); }
+    }
+
+    @keyframes orb-float-3 {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-40%, -60%) scale(1.15); }
+    }
+
+    /* ============================================================
+       CONTAINER
+    ============================================================ */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 36px;
+      background: var(--bg-glass);
+      border: 2px solid var(--border-holo);
+      border-radius: 20px;
+      margin-bottom: 32px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--glow-cyan), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+      animation: header-scan 4s linear infinite;
+    }
+
+    @keyframes header-scan {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-holo {
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta), var(--neon-purple));
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--bg-void);
+      position: relative;
+      overflow: hidden;
+      transform: rotate(-5deg);
+      animation: logo-glow 3s ease-in-out infinite;
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.6), 0 0 60px rgba(255, 0, 255, 0.4);
+    }
+
+    @keyframes logo-glow {
+      0%, 100% { box-shadow: 0 0 30px rgba(0, 255, 255, 0.6), 0 0 60px rgba(255, 0, 255, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(255, 0, 255, 0.8), 0 0 80px rgba(0, 255, 255, 0.5); }
+    }
+
+    .logo-holo::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      animation: logo-shimmer 3s linear infinite;
+    }
+
+    @keyframes logo-shimmer {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta), var(--neon-lime));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 3px;
+      text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+      margin-bottom: 6px;
+    }
+
+    .brand-text .tagline {
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-weight: 300;
+      letter-spacing: 2px;
+    }
+
+    .wallet-section {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .network-badge {
+      padding: 12px 24px;
+      background: rgba(0, 255, 255, 0.1);
+      border: 1px solid var(--border-holo);
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--neon-cyan);
+      box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.1);
+    }
+
+    .btn-connect {
+      padding: 14px 32px;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta));
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--bg-void);
+      cursor: pointer;
+      transition: all 0.4s ease;
+      box-shadow: var(--glow-cyan);
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-connect::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn-connect:hover::before {
+      width: 500px;
+      height: 500px;
+    }
+
+    .btn-connect:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 0 40px rgba(0, 255, 255, 0.8), 0 0 80px rgba(255, 0, 255, 0.6);
+    }
+
+    .btn-connect.connected {
+      background: linear-gradient(135deg, var(--neon-lime), var(--neon-cyan));
+      box-shadow: 0 0 30px rgba(204, 255, 0, 0.6);
+    }
+
+    /* ============================================================
+       TABS
+    ============================================================ */
+    .tabs {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 14px 28px;
+      background: var(--bg-glass);
+      border: 2px solid rgba(0, 255, 255, 0.2);
+      border-radius: 14px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .tab::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .tab:hover::before {
+      left: 100%;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2));
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      box-shadow: var(--glow-cyan);
+      font-weight: 700;
+    }
+
+    .tab:hover:not(.active) {
+      border-color: var(--neon-magenta);
+      color: var(--text-primary);
+    }
+
+    /* ============================================================
+       MAIN LAYOUT
+    ============================================================ */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 1400px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ============================================================
+       PANELS
+    ============================================================ */
+    .panel {
+      background: var(--bg-glass);
+      border: 2px solid var(--border-holo);
+      border-radius: 20px;
+      padding: 32px;
+      backdrop-filter: blur(20px);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta), var(--neon-purple));
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .panel:hover::before {
+      opacity: 1;
+    }
+
+    .panel:hover {
+      border-color: var(--neon-cyan);
+      box-shadow: var(--glow-cyan), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      transform: translateY(-4px);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(0, 255, 255, 0.2);
+    }
+
+    .panel-icon {
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(0, 255, 255, 0.15), rgba(255, 0, 255, 0.15));
+      border: 2px solid var(--border-holo);
+      box-shadow: inset 0 0 15px rgba(0, 255, 255, 0.2);
+    }
+
+    .panel-title h2 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .panel-title .desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+
+    .section-content {
+      display: none;
+    }
+
+    .section-content.active {
+      display: block;
+    }
+
+    /* ============================================================
+       FORM ELEMENTS
+    ============================================================ */
+    .form-row {
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 16px 20px;
+      background: rgba(10, 0, 20, 0.6);
+      border: 2px solid var(--border-holo);
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: var(--text-primary);
+      transition: all 0.3s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--neon-cyan);
+      background: rgba(10, 0, 20, 0.8);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .input-field::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    /* ============================================================
+       BUTTONS
+    ============================================================ */
+    .btn {
+      width: 100%;
+      padding: 16px 28px;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:hover::after {
+      width: 500px;
+      height: 500px;
+    }
+
+    .btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+      color: var(--bg-void);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 0 40px rgba(0, 255, 255, 0.8);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--neon-lime), var(--neon-cyan));
+      color: var(--bg-void);
+      box-shadow: 0 0 20px rgba(204, 255, 0, 0.5);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 0 40px rgba(204, 255, 0, 0.8);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--neon-magenta), var(--neon-pink));
+      color: white;
+      box-shadow: var(--glow-magenta);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 0 40px rgba(255, 0, 255, 0.8);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #ff9500, #ff5e00);
+      color: white;
+      box-shadow: 0 0 20px rgba(255, 149, 0, 0.5);
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 0 40px rgba(255, 149, 0, 0.8);
+    }
+
+    /* ============================================================
+       INFO BOXES
+    ============================================================ */
+    .info-box {
+      background: rgba(0, 255, 255, 0.05);
+      border: 2px solid rgba(0, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .info-box.success {
+      background: rgba(204, 255, 0, 0.05);
+      border-color: rgba(204, 255, 0, 0.3);
+      color: var(--neon-lime);
+    }
+
+    .info-box.warning {
+      background: rgba(255, 149, 0, 0.05);
+      border-color: rgba(255, 149, 0, 0.3);
+      color: #ff9500;
+    }
+
+    .info-box.error {
+      background: rgba(255, 0, 127, 0.05);
+      border-color: rgba(255, 0, 127, 0.3);
+      color: var(--neon-pink);
+    }
+
+    /* ============================================================
+       HANDLE DISPLAY
+    ============================================================ */
+    .handle-box {
+      background: rgba(10, 0, 20, 0.8);
+      border: 2px solid var(--border-holo);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--neon-cyan);
+      word-break: break-all;
+      max-height: 120px;
+      overflow-y: auto;
+      margin-top: 12px;
+      box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.1);
+    }
+
+    .handle-box::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .handle-box::-webkit-scrollbar-track {
+      background: rgba(10, 0, 20, 0.4);
+      border-radius: 4px;
+    }
+
+    .handle-box::-webkit-scrollbar-thumb {
+      background: var(--neon-cyan);
+      border-radius: 4px;
+    }
+
+    /* ============================================================
+       MATCH RESULT DISPLAY
+    ============================================================ */
+    .result-display {
+      background: rgba(10, 0, 20, 0.8);
+      border: 3px solid var(--border-holo);
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      margin-top: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-display::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+      animation: result-shimmer 4s linear infinite;
+    }
+
+    @keyframes result-shimmer {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .result-label {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-value {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta), var(--neon-lime));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 3px;
+      position: relative;
+      z-index: 1;
+      animation: result-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes result-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.9; }
+    }
+
+    /* ============================================================
+       SIDEBAR
+    ============================================================ */
+    .sidebar {
+      background: var(--bg-glass);
+      border: 2px solid var(--border-holo);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(20px);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-section {
+      margin-bottom: 24px;
+    }
+
+    .sidebar-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
+    }
+
+    .sidebar-value {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--neon-cyan);
+      padding: 12px;
+      background: rgba(0, 255, 255, 0.05);
+      border: 1px solid rgba(0, 255, 255, 0.2);
+      border-radius: 8px;
+      word-break: break-all;
+    }
+
+    /* ============================================================
+       ACTIVITY LOG
+    ============================================================ */
+    .logs-panel {
+      background: var(--bg-glass);
+      border: 2px solid var(--border-holo);
+      border-radius: 20px;
+      padding: 32px;
+      backdrop-filter: blur(20px);
+      margin-bottom: 28px;
+    }
+
+    .logs-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid rgba(0, 255, 255, 0.2);
+    }
+
+    .logs-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 2px;
+    }
+
+    .terminal {
+      background: rgba(10, 0, 20, 0.8);
+      border: 2px solid var(--border-holo);
+      border-radius: 12px;
+      padding: 24px;
+      max-height: 450px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 2;
+      box-shadow: inset 0 0 20px rgba(0, 255, 255, 0.05);
+    }
+
+    .terminal::-webkit-scrollbar {
+      width: 12px;
+    }
+
+    .terminal::-webkit-scrollbar-track {
+      background: rgba(10, 0, 20, 0.4);
+      border-radius: 6px;
+    }
+
+    .terminal::-webkit-scrollbar-thumb {
+      background: var(--neon-cyan);
+      border-radius: 6px;
+    }
+
+    .log-line {
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-left: 3px solid transparent;
+      animation: log-appear 0.4s ease;
+    }
+
+    @keyframes log-appear {
+      from { opacity: 0; transform: translateX(-15px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .log-line.info {
+      color: var(--neon-cyan);
+      border-left-color: var(--neon-cyan);
+    }
+
+    .log-line.success {
+      color: var(--neon-lime);
+      border-left-color: var(--neon-lime);
+    }
+
+    .log-line.error {
+      color: var(--neon-pink);
+      border-left-color: var(--neon-pink);
+    }
+
+    .log-line.warning {
+      color: #ff9500;
+      border-left-color: #ff9500;
+    }
+
+    .log-time {
+      color: var(--text-muted);
+      margin-right: 12px;
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    .footer {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-family: var(--font-mono);
+    }
+
+    .footer a {
+      color: var(--neon-cyan);
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    .footer a:hover {
+      color: var(--neon-magenta);
+      text-shadow: 0 0 10px rgba(255, 0, 255, 0.8);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .tabs {
+        flex-direction: column;
+      }
+
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .brand-text h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Effects -->
+  <div class="hexagon-bg"></div>
+  <div class="holo-orb orb-1"></div>
+  <div class="holo-orb orb-2"></div>
+  <div class="holo-orb orb-3"></div>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <div class="logo-holo">SM</div>
+        <div class="brand-text">
+          <h1>SECRET MATCHMAKER</h1>
+          <div class="tagline">Holographic Hackathon Terminal • Powered by Zama FHEVM</div>
+        </div>
+      </div>
+      <div class="wallet-section">
+        <div class="network-badge" id="networkBadge">Sepolia Testnet</div>
+        <button class="btn-connect" id="btnConnect">Connect Wallet</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" id="tabRegister">🔐 Register</div>
+      <div class="tab" id="tabMatch">🤝 Compute Match</div>
+      <div class="tab" id="tabView">📊 View Results</div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+      <!-- Main Content Area -->
+      <div class="panel">
+        <!-- REGISTER SECTION -->
+        <div class="section-content active" id="sectionRegister">
+          <div class="panel-header">
+            <div class="panel-icon">🔐</div>
+            <div class="panel-title">
+              <h2>Register Participant</h2>
+              <div class="desc">Create your encrypted skills + interest profile</div>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <strong>How it works:</strong> Enter your skills as a bitmask (each bit = 1 skill) and select your interest category. Both values are encrypted locally before being sent to the blockchain!
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">Skills Bitmask (uint32)</label>
+            <input type="number" id="inputSkills" class="input-field" placeholder="e.g. 255" min="0" max="4294967295">
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+              Bitmask example: 255 = 0b11111111 (8 skills), 31 = 0b11111 (5 skills)<br>
+              Each bit represents a skill: Solidity, Frontend, Backend, Design, Marketing, etc.
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">Interest Category (uint32)</label>
+            <select id="inputInterest" class="input-field">
+              <option value="">Select interest...</option>
+              <option value="1">Backend (1)</option>
+              <option value="2">Frontend (2)</option>
+              <option value="4">Machine Learning (4)</option>
+              <option value="8">Blockchain (8)</option>
+              <option value="16">Design/UX (16)</option>
+              <option value="32">DevOps (32)</option>
+              <option value="64">Security (64)</option>
+            </select>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+              You can only match with people who have the SAME interest category
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="btnEncryptProfile" disabled>
+            🔐 Encrypt Skills + Interest
+          </button>
+
+          <div class="form-row">
+            <label class="form-label">Encrypted Handles</label>
+            <div class="handle-box" id="handleProfile">— Not encrypted yet —</div>
+          </div>
+
+          <button class="btn btn-success" id="btnRegister" disabled style="margin-top: 16px;">
+            📝 Register on Contract
+          </button>
+        </div>
+
+        <!-- MATCH SECTION -->
+        <div class="section-content" id="sectionMatch">
+          <div class="panel-header">
+            <div class="panel-icon">🤝</div>
+            <div class="panel-title">
+              <h2>Compute Match</h2>
+              <div class="desc">Calculate compatibility with a candidate</div>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <strong>Matching Algorithm:</strong> Match = (has at least 1 common skill) AND (same interest category). The result is an encrypted boolean stored on-chain!
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">Candidate Address (0x...)</label>
+            <input type="text" id="inputCandidate" class="input-field" placeholder="0x...">
+          </div>
+
+          <button class="btn btn-primary" id="btnComputeMatch" disabled>
+            🎯 Compute Match (Boolean)
+          </button>
+
+          <div class="result-display">
+            <div class="result-label">Match Computation Status</div>
+            <div class="result-value" id="matchStatus">WAITING</div>
+          </div>
+
+          <div style="margin-top: 20px; font-size: 13px; color: var(--text-secondary); text-align: center;">
+            After computing, go to "View Results" to decrypt the match result!
+          </div>
+        </div>
+
+        <!-- VIEW SECTION -->
+        <div class="section-content" id="sectionView">
+          <div class="panel-header">
+            <div class="panel-icon">📊</div>
+            <div class="panel-title">
+              <h2>View Match Results</h2>
+              <div class="desc">Decrypt and analyze match boolean</div>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <strong>Private Decryption:</strong> Use EIP-712 signature to decrypt the match result (true/false). Only authorized participants can see it!
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">Your Address (automatically filled)</label>
+            <input type="text" id="inputMyAddr" class="input-field" placeholder="0x..." readonly>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">Candidate Address (to check match with)</label>
+            <input type="text" id="inputViewCandidate" class="input-field" placeholder="0x...">
+          </div>
+
+          <button class="btn btn-primary" id="btnGetHandle" disabled style="margin-bottom: 12px;">
+            📋 Get Match Handle
+          </button>
+
+          <div class="form-row">
+            <label class="form-label">Encrypted Match Handle</label>
+            <div class="handle-box" id="handleMatch">— Fetch handle first —</div>
+          </div>
+
+          <button class="btn btn-success" id="btnDecrypt" disabled>
+            🔓 Decrypt Match Result (EIP-712)
+          </button>
+
+          <div class="result-display">
+            <div class="result-label">Match Result</div>
+            <div class="result-value" id="matchResult">—</div>
+          </div>
+
+          <div style="margin-top: 28px; padding: 20px; background: rgba(255, 149, 0, 0.05); border: 2px solid rgba(255, 149, 0, 0.2); border-radius: 12px;">
+            <div style="font-size: 14px; color: #ff9500; font-weight: 700; margin-bottom: 12px;">
+              🔑 Owner Functions (requires owner permissions)
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+              <button class="btn btn-warning" id="btnPublish" disabled>
+                🌐 Make Public
+              </button>
+              <button class="btn btn-warning" id="btnGrant" disabled>
+                🔑 Grant Access
+              </button>
+            </div>
+            <div class="form-row" style="margin-bottom: 0;">
+              <label class="form-label" style="color: #ff9500;">Address to Grant Access</label>
+              <input type="text" id="inputGrantAddr" class="input-field" placeholder="0x...">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-label">Session Info</div>
+          <div class="sidebar-value" id="sidebarAddr">Not connected</div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label">Contract Address</div>
+          <div class="sidebar-value" id="sidebarContract">—</div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label">Registration Status</div>
+          <div class="sidebar-value" id="sidebarStatus">Unknown</div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label">Total Participants</div>
+          <div class="sidebar-value" id="sidebarCount">—</div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label">Quick Actions</div>
+          <button class="btn btn-secondary" id="btnCheckStatus" disabled style="margin-bottom: 12px; font-size: 13px; padding: 12px;">
+            🔍 Check My Status
+          </button>
+          <button class="btn btn-secondary" id="btnCopyHandle" disabled style="font-size: 13px; padding: 12px;">
+            📋 Copy Last Handle
+          </button>
+        </div>
+
+        <div style="margin-top: 24px; padding: 16px; background: rgba(0, 255, 255, 0.05); border: 1px solid rgba(0, 255, 255, 0.2); border-radius: 12px; font-size: 12px; color: var(--text-secondary);">
+          <strong style="color: var(--neon-cyan);">💡 Match Algorithm:</strong><br>
+          • Skills: bitmask (each bit = skill)<br>
+          • Interest: category (1, 2, 4, 8, ...)<br>
+          • Match = (common skills) AND (same interest)<br>
+          • Result: encrypted boolean (true/false)
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="logs-panel">
+      <div class="logs-header">
+        <div class="panel-icon">💻</div>
+        <h3 class="logs-title">ACTIVITY TERMINAL</h3>
+      </div>
+      <div class="terminal" id="terminal">
+        <div class="log-line info">
+          <span class="log-time">[SYSTEM]</span>
+          Holographic Matchmaking Terminal initialized. Connect wallet to begin encrypted matchmaking...
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      Built with holographic precision using Zama FHEVM •
+      Contract: <a href="https://sepolia.etherscan.io/address/0xEE67cc5aE210e0673464c80f65fdc0637f405a47" target="_blank" id="contractLink">0xEE67cc5aE210e0673464c80f65fdc0637f405a47</a>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script type="module">
+    import { BrowserProvider, Contract, getAddress } from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm";
+    import * as ZAMA from "https://cdn.zama.org/relayer-sdk-js/0.3.0-5/relayer-sdk-js.js";
+
+    // ============================================================
+    // CONFIG
+    // ============================================================
+    const CONFIG = {
+      CONTRACT_ADDRESS: "0xEE67cc5aE210e0673464c80f65fdc0637f405a47",
+      RELAYER_URL: "https://relayer.testnet.zama.cloud",
+      CHAIN_ID_HEX: "0xaa36a7",
+      NETWORK_NAME: "Sepolia"
+    };
+
+    const ABI = [
+      {
+        "inputs": [
+          {"internalType": "externalEuint32", "name": "externalSkills", "type": "bytes32"},
+          {"internalType": "externalEuint32", "name": "externalInterest", "type": "bytes32"},
+          {"internalType": "bytes", "name": "attestation", "type": "bytes"}
+        ],
+        "name": "registerParticipant",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {"internalType": "address", "name": "a", "type": "address"},
+          {"internalType": "address", "name": "b", "type": "address"}
+        ],
+        "name": "computeMatch",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {"internalType": "address", "name": "a", "type": "address"},
+          {"internalType": "address", "name": "b", "type": "address"}
+        ],
+        "name": "getMatchHandle",
+        "outputs": [{"internalType": "bytes32", "name": "", "type": "bytes32"}],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {"internalType": "address", "name": "a", "type": "address"},
+          {"internalType": "address", "name": "b", "type": "address"}
+        ],
+        "name": "publishMatch",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {"internalType": "address", "name": "a", "type": "address"},
+          {"internalType": "address", "name": "b", "type": "address"},
+          {"internalType": "address", "name": "to", "type": "address"}
+        ],
+        "name": "grantMatchAccess",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {"internalType": "address", "name": "a", "type": "address"}
+        ],
+        "name": "isRegistered",
+        "outputs": [{"internalType": "bool", "name": "", "type": "bool"}],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "participantCount",
+        "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {"internalType": "uint256", "name": "idx", "type": "uint256"}
+        ],
+        "name": "participantByIndex",
+        "outputs": [{"internalType": "address", "name": "", "type": "address"}],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "owner",
+        "outputs": [{"internalType": "address", "name": "", "type": "address"}],
+        "stateMutability": "view",
+        "type": "function"
+      }
+    ];
+
+    // ============================================================
+    // STATE
+    // ============================================================
+    let provider, signer, contract, relayer, userAddress;
+    let encryptedSkillsHandle = null;
+    let encryptedInterestHandle = null;
+    let attestation = null;
+    let lastMatchHandle = null;
+
+    // ============================================================
+    // DOM ELEMENTS
+    // ============================================================
+    const $ = (id) => document.getElementById(id);
+
+    // Tabs
+    const tabRegister = $('tabRegister');
+    const tabMatch = $('tabMatch');
+    const tabView = $('tabView');
+    const sectionRegister = $('sectionRegister');
+    const sectionMatch = $('sectionMatch');
+    const sectionView = $('sectionView');
+
+    // Buttons
+    const btnConnect = $('btnConnect');
+    const btnEncryptProfile = $('btnEncryptProfile');
+    const btnRegister = $('btnRegister');
+    const btnComputeMatch = $('btnComputeMatch');
+    const btnGetHandle = $('btnGetHandle');
+    const btnDecrypt = $('btnDecrypt');
+    const btnPublish = $('btnPublish');
+    const btnGrant = $('btnGrant');
+    const btnCheckStatus = $('btnCheckStatus');
+    const btnCopyHandle = $('btnCopyHandle');
+
+    // Inputs
+    const inputSkills = $('inputSkills');
+    const inputInterest = $('inputInterest');
+    const inputCandidate = $('inputCandidate');
+    const inputMyAddr = $('inputMyAddr');
+    const inputViewCandidate = $('inputViewCandidate');
+    const inputGrantAddr = $('inputGrantAddr');
+
+    // Displays
+    const handleProfile = $('handleProfile');
+    const handleMatch = $('handleMatch');
+    const matchStatus = $('matchStatus');
+    const matchResult = $('matchResult');
+    const terminal = $('terminal');
+    const sidebarAddr = $('sidebarAddr');
+    const sidebarContract = $('sidebarContract');
+    const sidebarStatus = $('sidebarStatus');
+    const sidebarCount = $('sidebarCount');
+
+    // ============================================================
+    // LOGGING
+    // ============================================================
+    function log(message, type = 'info') {
+      const time = new Date().toLocaleTimeString();
+      const line = document.createElement('div');
+      line.className = `log-line ${type}`;
+      line.innerHTML = `<span class="log-time">[${time}]</span>${message}`;
+      terminal.appendChild(line);
+      terminal.scrollTop = terminal.scrollHeight;
+      console.log(`[${type.toUpperCase()}] ${message}`);
+    }
+
+    function short(addr) {
+      if (!addr || addr === '—') return '—';
+      return addr.slice(0, 6) + '…' + addr.slice(-4);
+    }
+
+    function toHex(u8) {
+      if (typeof u8 === 'string') return u8;
+      return '0x' + Array.from(u8).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // ============================================================
+    // TAB SWITCHING
+    // ============================================================
+    function switchTab(tab) {
+      [tabRegister, tabMatch, tabView].forEach(t => t.classList.remove('active'));
+      [sectionRegister, sectionMatch, sectionView].forEach(s => s.classList.remove('active'));
+
+      if (tab === 'register') {
+        tabRegister.classList.add('active');
+        sectionRegister.classList.add('active');
+      } else if (tab === 'match') {
+        tabMatch.classList.add('active');
+        sectionMatch.classList.add('active');
+      } else if (tab === 'view') {
+        tabView.classList.add('active');
+        sectionView.classList.add('active');
+      }
+    }
+
+    tabRegister.onclick = () => switchTab('register');
+    tabMatch.onclick = () => switchTab('match');
+    tabView.onclick = () => switchTab('view');
+
+    // ============================================================
+    // WALLET CONNECTION
+    // ============================================================
+    btnConnect.onclick = async () => {
+      try {
+        // If already connected, disconnect
+        if (provider && userAddress) {
+          log('Disconnecting wallet...', 'info');
+          provider = null;
+          signer = null;
+          contract = null;
+          relayer = null;
+          userAddress = null;
+
+          btnConnect.textContent = 'Connect Wallet';
+          btnConnect.classList.remove('connected');
+          disableAllButtons();
+
+          sidebarAddr.textContent = 'Not connected';
+          sidebarStatus.textContent = 'Unknown';
+          sidebarCount.textContent = '—';
+          inputMyAddr.value = '';
+
+          log('✅ Disconnected', 'success');
+          return;
+        }
+
+        // Connect wallet
+        if (!window.ethereum) throw new Error('MetaMask not found');
+
+        log('🔌 Connecting to MetaMask...', 'info');
+        provider = new BrowserProvider(window.ethereum);
+        await provider.send('eth_requestAccounts', []);
+
+        const net = await provider.getNetwork();
+        if (net.chainId !== 11155111n) {
+          log('⚠️ Wrong network, switching to Sepolia...', 'warning');
+          try {
+            await provider.send('wallet_switchEthereumChain', [{ chainId: CONFIG.CHAIN_ID_HEX }]);
+          } catch (e) {
+            log('❌ Please switch to Sepolia manually', 'error');
+            return;
+          }
+        }
+
+        signer = await provider.getSigner();
+        userAddress = await signer.getAddress();
+        contract = new Contract(getAddress(CONFIG.CONTRACT_ADDRESS), ABI, signer);
+
+        btnConnect.textContent = short(userAddress);
+        btnConnect.classList.add('connected');
+        enableButtons();
+
+        sidebarAddr.textContent = short(userAddress);
+        sidebarContract.textContent = short(CONFIG.CONTRACT_ADDRESS);
+        inputMyAddr.value = userAddress;
+
+        log(`✅ Connected: ${short(userAddress)}`, 'success');
+        log(`📍 Network: ${CONFIG.NETWORK_NAME}`, 'info');
+        log(`📝 Contract: ${short(CONFIG.CONTRACT_ADDRESS)}`, 'info');
+
+        await initRelayer();
+        await checkRegistrationStatus();
+      } catch (e) {
+        log(`❌ Connection error: ${e.message}`, 'error');
+      }
+    };
+
+    function disableAllButtons() {
+      btnEncryptProfile.disabled = true;
+      btnRegister.disabled = true;
+      btnComputeMatch.disabled = true;
+      btnGetHandle.disabled = true;
+      btnDecrypt.disabled = true;
+      btnPublish.disabled = true;
+      btnGrant.disabled = true;
+      btnCheckStatus.disabled = true;
+      btnCopyHandle.disabled = true;
+    }
+
+    function enableButtons() {
+      btnEncryptProfile.disabled = false;
+      btnComputeMatch.disabled = false;
+      btnGetHandle.disabled = false;
+      btnDecrypt.disabled = false;
+      btnPublish.disabled = false;
+      btnGrant.disabled = false;
+      btnCheckStatus.disabled = false;
+      btnCopyHandle.disabled = false;
+    }
+
+    async function initRelayer() {
+      try {
+        if (relayer) return relayer;
+        log('⚙️ Initializing Zama Relayer SDK (WASM)...', 'info');
+        await ZAMA.initSDK();
+        const { createInstance, SepoliaConfig } = ZAMA;
+        relayer = await createInstance({
+          ...SepoliaConfig,
+          relayerUrl: CONFIG.RELAYER_URL,
+          network: window.ethereum,
+          debug: true
+        });
+        log('✅ Relayer SDK ready', 'success');
+        return relayer;
+      } catch (e) {
+        log(`❌ Relayer error: ${e.message}`, 'error');
+        throw e;
+      }
+    }
+
+    // ============================================================
+    // CHECK REGISTRATION STATUS
+    // ============================================================
+    async function checkRegistrationStatus() {
+      try {
+        if (!contract || !userAddress) return;
+
+        log('🔍 Checking registration status...', 'info');
+        const isReg = await contract.isRegistered(userAddress);
+        const count = await contract.participantCount();
+
+        sidebarCount.textContent = count.toString();
+
+        if (isReg) {
+          sidebarStatus.textContent = '✅ Registered';
+          sidebarStatus.style.color = 'var(--neon-lime)';
+          log(`✅ You are registered! Total participants: ${count}`, 'success');
+        } else {
+          sidebarStatus.textContent = '❌ Not Registered';
+          sidebarStatus.style.color = 'var(--neon-pink)';
+          log(`ℹ️ You are not registered yet. Total participants: ${count}`, 'info');
+        }
+      } catch (e) {
+        log(`⚠️ Status check error: ${e.message}`, 'warning');
+      }
+    }
+
+    btnCheckStatus.onclick = checkRegistrationStatus;
+
+    // ============================================================
+    // ENCRYPT PROFILE (SKILLS + INTEREST)
+    // ============================================================
+    btnEncryptProfile.onclick = async () => {
+      try {
+        if (!contract) await btnConnect.click();
+
+        const skillsVal = inputSkills.value.trim();
+        const interestVal = inputInterest.value;
+
+        if (!skillsVal || !interestVal) {
+          log('⚠️ Enter both skills and interest', 'warning');
+          return;
+        }
+
+        const skills = BigInt(skillsVal);
+        const interest = BigInt(interestVal);
+
+        log(`🔐 Encrypting skills=${skills} (bitmask), interest=${interest} (category)...`, 'info');
+
+        const r = await initRelayer();
+        const enc = r.createEncryptedInput(getAddress(CONFIG.CONTRACT_ADDRESS), getAddress(userAddress));
+
+        // Add BOTH values to the same encrypted input
+        enc.add32(skills);
+        enc.add32(interest);
+
+        log('⏳ Generating encrypted proof...', 'info');
+        const res = await enc.encrypt();
+
+        // Extract handles and attestation
+        encryptedSkillsHandle = typeof res.handles[0] === 'string' ? res.handles[0] : toHex(res.handles[0]);
+        encryptedInterestHandle = typeof res.handles[1] === 'string' ? res.handles[1] : toHex(res.handles[1]);
+        attestation = typeof res.inputProof === 'string'
+          ? (res.inputProof.startsWith('0x') ? res.inputProof : '0x' + res.inputProof)
+          : toHex(res.inputProof);
+
+        handleProfile.textContent = `Skills: ${encryptedSkillsHandle}\nInterest: ${encryptedInterestHandle}\nAttestation: ${attestation.slice(0, 60)}...`;
+
+        log(`✅ Encryption complete!`, 'success');
+        log(`  Skills handle: ${short(encryptedSkillsHandle)}`, 'info');
+        log(`  Interest handle: ${short(encryptedInterestHandle)}`, 'info');
+
+        btnRegister.disabled = false;
+      } catch (e) {
+        log(`❌ Encryption error: ${e.message}`, 'error');
+        console.error(e);
+      }
+    };
+
+    // ============================================================
+    // REGISTER PARTICIPANT
+    // ============================================================
+    btnRegister.onclick = async () => {
+      try {
+        if (!encryptedSkillsHandle || !encryptedInterestHandle || !attestation) {
+          log('⚠️ Encrypt profile first', 'warning');
+          return;
+        }
+
+        log('📝 Registering participant...', 'info');
+
+        const tx = await contract.registerParticipant(
+          encryptedSkillsHandle,
+          encryptedInterestHandle,
+          attestation,
+          { gasLimit: 5000000 }
+        );
+
+        log(`📤 TX submitted: ${short(tx.hash)}`, 'info');
+        log('⏳ Waiting for confirmation...', 'info');
+
+        const receipt = await tx.wait();
+        log(`✅ Registered! Block: ${receipt.blockNumber}`, 'success');
+        log(`🔗 Etherscan: https://sepolia.etherscan.io/tx/${tx.hash}`, 'info');
+
+        // Clear
+        inputSkills.value = '';
+        inputInterest.value = '';
+        encryptedSkillsHandle = null;
+        encryptedInterestHandle = null;
+        attestation = null;
+        handleProfile.textContent = '— Not encrypted yet —';
+        btnRegister.disabled = true;
+
+        await checkRegistrationStatus();
+      } catch (e) {
+        log(`❌ Registration error: ${e.reason || e.message}`, 'error');
+        console.error(e);
+      }
+    };
+
+    // ============================================================
+    // COMPUTE MATCH
+    // ============================================================
+    btnComputeMatch.onclick = async () => {
+      try {
+        if (!contract) await btnConnect.click();
+
+        const candidateAddr = inputCandidate.value.trim();
+        if (!candidateAddr) {
+          log('⚠️ Enter candidate address', 'warning');
+          return;
+        }
+
+        log('🎯 Computing match...', 'info');
+        matchStatus.textContent = 'CALCULATING...';
+
+        const tx = await contract.computeMatch(userAddress, getAddress(candidateAddr), {
+          gasLimit: 5000000
+        });
+
+        log(`📤 TX submitted: ${short(tx.hash)}`, 'info');
+        const receipt = await tx.wait();
+        log(`✅ Match computed! Block: ${receipt.blockNumber}`, 'success');
+        log(`🔗 Etherscan: https://sepolia.etherscan.io/tx/${tx.hash}`, 'info');
+
+        matchStatus.textContent = 'COMPLETED ✓';
+        log('💡 Go to "View Results" tab to decrypt your match boolean!', 'success');
+      } catch (e) {
+        log(`❌ Compute match error: ${e.reason || e.message}`, 'error');
+        matchStatus.textContent = 'ERROR ✗';
+        console.error(e);
+      }
+    };
+
+    // ============================================================
+    // GET MATCH HANDLE
+    // ============================================================
+    btnGetHandle.onclick = async () => {
+      try {
+        if (!contract) await btnConnect.click();
+
+        const candidateAddr = inputViewCandidate.value.trim();
+        if (!candidateAddr) {
+          log('⚠️ Enter candidate address', 'warning');
+          return;
+        }
+
+        log('📋 Fetching match handle...', 'info');
+
+        const handle = await contract.getMatchHandle(userAddress, getAddress(candidateAddr));
+        lastMatchHandle = handle;
+        handleMatch.textContent = handle;
+
+        log(`✅ Match handle: ${handle}`, 'success');
+      } catch (e) {
+        log(`❌ Get handle error: ${e.reason || e.message}`, 'error');
+        console.error(e);
+      }
+    };
+
+    // ============================================================
+    // DECRYPT MATCH RESULT (BOOLEAN)
+    // ============================================================
+    btnDecrypt.onclick = async () => {
+      try {
+        if (!contract) await btnConnect.click();
+
+        if (!lastMatchHandle || lastMatchHandle === '0x0000000000000000000000000000000000000000000000000000000000000000') {
+          log('⚠️ Get match handle first', 'warning');
+          return;
+        }
+
+        log('🔏 Generating EIP-712 signature...', 'info');
+        const r = await initRelayer();
+        const kp = ZAMA.generateKeypair();
+
+        const startTs = Math.floor(Date.now() / 1000).toString();
+        const days = '7';
+
+        const eip = r.createEIP712(
+          kp.publicKey,
+          [getAddress(CONFIG.CONTRACT_ADDRESS)],
+          startTs,
+          days
+        );
+
+        const sig = await signer.signTypedData(
+          eip.domain,
+          { UserDecryptRequestVerification: eip.types.UserDecryptRequestVerification },
+          eip.message
+        );
+
+        log('🔓 Decrypting match result...', 'info');
+
+        const out = await r.userDecrypt(
+          [{ handle: lastMatchHandle, contractAddress: getAddress(CONFIG.CONTRACT_ADDRESS) }],
+          kp.privateKey,
+          kp.publicKey,
+          sig.replace(/^0x/, ''),
+          [getAddress(CONFIG.CONTRACT_ADDRESS)],
+          userAddress,
+          startTs,
+          days
+        );
+
+        const boolValue = out[lastMatchHandle] ?? out[Object.keys(out).find(k => k.toLowerCase() === lastMatchHandle.toLowerCase())];
+
+        log(`✅ Decrypted match result: ${boolValue}`, 'success');
+
+        // Display boolean result
+        const isMatch = boolValue === true || boolValue === 'true' || boolValue === 1 || boolValue === '1';
+
+        if (isMatch) {
+          matchResult.textContent = '✅ MATCH!';
+          matchResult.style.color = 'var(--neon-lime)';
+          log(`🎉 IT'S A MATCH! You and the candidate have common skills and same interest!`, 'success');
+        } else {
+          matchResult.textContent = '❌ NO MATCH';
+          matchResult.style.color = 'var(--neon-pink)';
+          log(`ℹ️ No match. Either different interests or no common skills.`, 'info');
+        }
+      } catch (e) {
+        log(`❌ Decrypt error: ${e.reason || e.message}`, 'error');
+        console.error(e);
+      }
+    };
+
+    // ============================================================
+    // OWNER FUNCTIONS
+    // ============================================================
+    btnPublish.onclick = async () => {
+      try {
+        if (!contract) await btnConnect.click();
+
+        const candidateAddr = inputViewCandidate.value.trim();
+        if (!candidateAddr) {
+          log('⚠️ Enter candidate address', 'warning');
+          return;
+        }
+
+        log('🌐 Publishing match (owner only)...', 'info');
+        const tx = await contract.publishMatch(userAddress, getAddress(candidateAddr));
+        log(`📤 TX: ${short(tx.hash)}`, 'info');
+
+        const receipt = await tx.wait();
+        log(`✅ Match published! Block: ${receipt.blockNumber}`, 'success');
+      } catch (e) {
+        log(`❌ Publish error: ${e.reason || e.message}`, 'error');
+        if (e.message.includes('not owner')) {
+          log('⚠️ You are not the contract owner', 'warning');
+        }
+      }
+    };
+
+    btnGrant.onclick = async () => {
+      try {
+        if (!contract) await btnConnect.click();
+
+        const candidateAddr = inputViewCandidate.value.trim();
+        const grantAddr = inputGrantAddr.value.trim();
+
+        if (!candidateAddr || !grantAddr) {
+          log('⚠️ Enter both candidate and grant addresses', 'warning');
+          return;
+        }
+
+        log(`🔑 Granting access to ${short(grantAddr)}...`, 'info');
+        const tx = await contract.grantMatchAccess(
+          userAddress,
+          getAddress(candidateAddr),
+          getAddress(grantAddr)
+        );
+        log(`📤 TX: ${short(tx.hash)}`, 'info');
+
+        const receipt = await tx.wait();
+        log(`✅ Access granted! Block: ${receipt.blockNumber}`, 'success');
+
+        inputGrantAddr.value = '';
+      } catch (e) {
+        log(`❌ Grant access error: ${e.reason || e.message}`, 'error');
+        if (e.message.includes('not owner')) {
+          log('⚠️ You are not the contract owner', 'warning');
+        }
+      }
+    };
+
+    // ============================================================
+    // COPY HANDLE
+    // ============================================================
+    btnCopyHandle.onclick = () => {
+      if (!lastMatchHandle) {
+        log('⚠️ No handle to copy', 'warning');
+        return;
+      }
+      navigator.clipboard.writeText(lastMatchHandle).then(() => {
+        log('📋 Handle copied to clipboard', 'success');
+      });
+    };
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    sidebarContract.textContent = short(CONFIG.CONTRACT_ADDRESS);
+    log('🚀 Holographic Matchmaking Terminal ready', 'success');
+    log('💡 Connect wallet to start encrypted matchmaking!', 'info');
+  </script>
+</body>
+</html>
